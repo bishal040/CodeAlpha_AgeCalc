@@ -22,8 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const tooltip = document.getElementById('tooltip');
 
   let currentView = 'years';
+  let lastView = null;
   let birthDate = null;
   let expectancy = 73;
+
 
   // Read DOB from URL params (passed from main calculator)
   const params = new URLSearchParams(window.location.search);
@@ -53,13 +55,17 @@ document.addEventListener('DOMContentLoaded', () => {
     viewTabs.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     currentView = tab.dataset.view;
-    viewLabel.textContent = currentView.charAt(0).toUpperCase() + currentView.slice(1);
+    if (viewLabel) viewLabel.textContent = currentView.charAt(0).toUpperCase() + currentView.slice(1);
     if (birthDate) renderGrid();
   });
 
   expSlider.addEventListener('input', () => {
+    expValue.textContent = expSlider.value;
+  });
+
+  expSlider.addEventListener('change', () => {
     expectancy = parseInt(expSlider.value);
-    expValue.textContent = expectancy;
+    lastView = null; // Force grid rebuild
     if (birthDate) renderGrid();
   });
 
@@ -68,6 +74,38 @@ document.addEventListener('DOMContentLoaded', () => {
     tooltip.style.left = e.clientX + 14 + 'px';
     tooltip.style.top = e.clientY - 10 + 'px';
   });
+
+  // Wallpaper Download
+  const downloadBtn = document.getElementById('downloadBtn');
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', () => {
+      const exportArea = document.getElementById('exportArea');
+      if (!exportArea || typeof html2canvas === 'undefined') return;
+
+      const originalBg = exportArea.style.background;
+      exportArea.style.background = '#080812'; // Deep dark background for wallpaper
+
+      downloadBtn.textContent = '📸 Generating...';
+
+      html2canvas(exportArea, {
+        backgroundColor: '#080812',
+        scale: 3 // Ultra high-res
+      }).then(canvas => {
+        exportArea.style.background = originalBg;
+        downloadBtn.textContent = '📸 Download Wallpaper';
+
+        const link = document.createElement('a');
+        link.download = `My_Life_in_${currentView}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }).catch(err => {
+        console.error('Error generating wallpaper:', err);
+        exportArea.style.background = originalBg;
+        downloadBtn.textContent = '📸 Download Failed';
+        setTimeout(() => downloadBtn.textContent = '📸 Download Wallpaper', 2000);
+      });
+    });
+  }
 
   function handleGenerate() {
     const d = parseInt(dobDay.value);
@@ -94,13 +132,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const ageMs = today - birthDate;
     const ageDays = ageMs / 864e5;
 
+    const daysPerYear = 365.2425;
+    
     if (currentView === 'years') {
       totalUnits = expectancy;
-      livedUnits = Math.floor(ageDays / 365.25);
+      livedUnits = Math.floor(ageDays / daysPerYear);
       unitLabel = 'Year';
     } else if (currentView === 'months') {
       totalUnits = expectancy * 12;
-      livedUnits = Math.floor(ageDays / 30.44);
+      livedUnits = Math.floor(ageDays / (daysPerYear / 12));
       unitLabel = 'Month';
     } else {
       totalUnits = expectancy * 52;
@@ -113,82 +153,62 @@ document.addEventListener('DOMContentLoaded', () => {
     const remaining = totalUnits - livedUnits - 1; // -1 for current
     const pct = ((livedUnits / totalUnits) * 100).toFixed(1);
 
-    // Update summary
-    summary.classList.remove('hidden');
+    // Update summary once per render
+    if (lastView !== currentView) {
+      summary.classList.remove('hidden');
+      if (typeof gsap !== 'undefined') {
+        gsap.from('.sum-card', { y: 15, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' });
+      }
+    }
     sumLived.textContent = livedUnits.toLocaleString();
     sumRemaining.textContent = Math.max(remaining, 0).toLocaleString();
     sumTotal.textContent = totalUnits.toLocaleString();
     sumPercent.textContent = pct + '%';
 
-    // Animate summary
-    if (typeof gsap !== 'undefined') {
-      gsap.from('.sum-card', { y: 15, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' });
-    }
+    // Rebuild or Update Grid
+    if (lastView !== currentView) {
+      gridEmpty.classList.add('hidden');
+      lifeGrid.classList.remove('hidden');
+      lifeGrid.innerHTML = '';
+      lifeGrid.className = `life-grid view-${currentView}`;
+      
+      let cellSize = 14;
 
-    // Calculate cell size based on view
-    let cellSize = 14; // Fixed size for all views
 
-    // Build grid
-    gridEmpty.classList.add('hidden');
-    lifeGrid.classList.remove('hidden');
-    lifeGrid.innerHTML = '';
-    
-    // Apply grid layout classes
-    lifeGrid.className = `life-grid view-${currentView}`;
 
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < totalUnits; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      cell.style.width = cellSize + 'px';
-      cell.style.height = cellSize + 'px';
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < totalUnits; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.style.width = cellSize + 'px';
+        cell.style.height = cellSize + 'px';
 
-      if (i < livedUnits) {
-        cell.classList.add('lived');
-      } else if (i === livedUnits) {
-        cell.classList.add('current');
-      } else {
-        cell.classList.add('remaining');
+        if (i < livedUnits) cell.classList.add('lived');
+        else if (i === livedUnits) cell.classList.add('current');
+        else cell.classList.add('remaining');
+
+        cell.dataset.index = i;
+        cell.addEventListener('mouseenter', (e) => {
+          const idx = parseInt(e.target.dataset.index);
+          const unitNum = idx + 1;
+          const status = idx < livedUnits ? '✓ Passed' : idx === livedUnits ? '● Current' : '○ Remaining';
+          tooltip.textContent = `${unitLabel} ${unitNum.toLocaleString()} of ${totalUnits.toLocaleString()} · ${status}`;
+          tooltip.classList.remove('hidden');
+        });
+        cell.addEventListener('mouseleave', () => {
+          tooltip.classList.add('hidden');
+        });
+
+        fragment.appendChild(cell);
       }
 
-      // Tooltip data
-      const unitNum = i + 1;
-      let tooltipText;
-      if (currentView === 'years') {
-        const yr = birthDate.getFullYear() + i;
-        const status = i < livedUnits ? '✓ Lived' : i === livedUnits ? '● Now' : '○ Ahead';
-        tooltipText = `${unitLabel} ${unitNum} · ${yr} · ${status}`;
-      } else if (currentView === 'months') {
-        const date = new Date(birthDate);
-        date.setMonth(date.getMonth() + i);
-        const label = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-        const status = i < livedUnits ? '✓ Lived' : i === livedUnits ? '● Now' : '○ Ahead';
-        tooltipText = `${unitLabel} ${unitNum} · ${label} · ${status}`;
-      } else {
-        const status = i < livedUnits ? '✓ Lived' : i === livedUnits ? '● Now' : '○ Ahead';
-        tooltipText = `${unitLabel} ${unitNum} of ${totalUnits} · ${status}`;
+      lifeGrid.appendChild(fragment);
+
+      if (typeof gsap !== 'undefined') {
+        gsap.from(lifeGrid, { opacity: 0, duration: 0.4, y: 10, ease: 'power2.out' });
       }
-
-      cell.addEventListener('mouseenter', () => {
-        tooltip.textContent = tooltipText;
-        tooltip.classList.remove('hidden');
-      });
-      cell.addEventListener('mouseleave', () => {
-        tooltip.classList.add('hidden');
-      });
-
-      fragment.appendChild(cell);
-    }
-    lifeGrid.appendChild(fragment);
-
-    // Stagger animation with GSAP
-    if (typeof gsap !== 'undefined') {
-      const cells = lifeGrid.querySelectorAll('.cell');
-      gsap.from(cells, {
-        scale: 0, opacity: 0, duration: 0.3,
-        stagger: { amount: 1.5, from: 'start' },
-        ease: 'back.out(1.5)',
-      });
+      
+      lastView = currentView;
     }
   }
 

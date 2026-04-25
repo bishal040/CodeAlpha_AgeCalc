@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="lifespan.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
   <!-- Ambient background -->
@@ -167,18 +168,18 @@
             <button class="tab active" data-view="years">Years</button>
             <button class="tab" data-view="months">Months</button>
             <button class="tab" data-view="weeks">Weeks</button>
-            <button class="tab" data-view="days">Days</button>
-            <button class="tab" data-view="hours">Hours</button>
-            <button class="tab" data-view="minutes">Mins</button>
-            <button class="tab" data-view="seconds">Secs</button>
           </div>
         </div>
         <div class="control-group">
           <label class="control-label">Life Expectancy: <strong id="expValue">73</strong> years</label>
           <input type="range" id="expSlider" min="50" max="100" value="73" class="slider">
         </div>
+        <div class="control-group" style="align-items: flex-end; justify-content: flex-end;">
+          <button id="downloadBtn" class="download-btn" style="padding: 10px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text); cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: 0.2s;">📸 Download Wallpaper</button>
+        </div>
       </section>
 
+      <div id="exportArea" style="padding: 20px; border-radius: 12px;">
       <!-- Stats Summary -->
       <section class="summary hidden" id="summary">
         <div class="sum-card sum-lived">
@@ -207,6 +208,7 @@
         </div>
         <div class="life-grid hidden" id="lifeGrid"></div>
       </section>
+      </div>
 
       <!-- Tooltip -->
       <div class="tooltip hidden" id="tooltip"></div>

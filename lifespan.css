@@ -158,7 +158,9 @@ body { font-family:var(--font); background:var(--bg); color:var(--text); min-hei
 .life-grid.hidden { display:none; }
 
 .cell {
-  border-radius: 2px; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  border-radius: 4px;
+  cursor:pointer; 
+  transition:transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
   position:relative;
 }
 .cell:hover { transform:scale(1.8); z-index:10; }
