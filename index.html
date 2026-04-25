@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Age Calculator - Calculate your exact age in years, months, and days from your date of birth.">
+  <title>Age Calculator | CodeAlpha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lifespan.css">
+</head>
+<body>
+  <!-- Ambient background -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <main class="app">
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-brand">
+        <svg class="nav-logo" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="nav-title">AgeCalc</span>
+        <span class="nav-badge">Pro</span>
+      </div>
+      <div class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-target="calculatorSection">Calculator</button>
+        <button class="nav-tab" data-target="lifespanSection">Life Grid</button>
+      </div>
+      <div class="nav-meta">
+        <span class="nav-date" id="currentDate"></span>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1 class="hero-title">
+        <span class="hero-line">Calculate Your</span>
+        <span class="hero-line hero-gradient">Exact Age</span>
+      </h1>
+      <p class="hero-desc">Discover your precise age, life stats, zodiac sign, and fun insights — all from your date of birth.</p>
+    </section>
+
+    <!-- Calculator View -->
+    <section class="view-section active" id="calculatorSection">
+      <!-- Input Panel -->
+      <div class="panel panel-input">
+        <div class="panel-header">
+          <div class="panel-dots"><span></span><span></span><span></span></div>
+          <span class="panel-label">Date of Birth</span>
+        </div>
+        <form id="ageForm" class="form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="dayInput" class="field-label">Day</label>
+              <input type="number" id="dayInput" min="1" max="31" placeholder="DD" required autocomplete="off">
+              <span class="field-error" id="dayError"></span>
+            </div>
+            <div class="field">
+              <label for="monthInput" class="field-label">Month</label>
+              <input type="number" id="monthInput" min="1" max="12" placeholder="MM" required autocomplete="off">
+              <span class="field-error" id="monthError"></span>
+            </div>
+            <div class="field field-year">
+              <label for="yearInput" class="field-label">Year</label>
+              <input type="number" id="yearInput" min="1900" placeholder="YYYY" required autocomplete="off">
+              <span class="field-error" id="yearError"></span>
+            </div>
+          </div>
+          <button type="button" id="calculateBtn" class="btn-calculate">
+            <span class="btn-label">Calculate Age</span>
+            <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="panel panel-results">
+        <div class="panel-header">
+          <div class="panel-dots"><span></span><span></span><span></span></div>
+          <span class="panel-label">Results</span>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+          <svg class="empty-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <p class="empty-text">Enter your birth date and click <strong>Calculate</strong></p>
+        </div>
+
+        <!-- Results Content -->
+        <div class="results-content hidden" id="resultsContent">
+          <!-- Primary Age -->
+          <div class="age-grid">
+            <div class="age-card" id="yearsCard">
+              <span class="age-number" id="yearsValue">0</span>
+              <span class="age-unit">Years</span>
+              <div class="age-bar"><div class="age-bar-fill bar-years" id="yearsBar"></div></div>
+            </div>
+            <div class="age-card" id="monthsCard">
+              <span class="age-number" id="monthsValue">0</span>
+              <span class="age-unit">Months</span>
+              <div class="age-bar"><div class="age-bar-fill bar-months" id="monthsBar"></div></div>
+            </div>
+            <div class="age-card" id="daysCard">
+              <span class="age-number" id="daysValue">0</span>
+              <span class="age-unit">Days</span>
+              <div class="age-bar"><div class="age-bar-fill bar-days" id="daysBar"></div></div>
+            </div>
+          </div>
+
+          <!-- Zodiac -->
+          <div class="zodiac-strip" id="zodiacStrip">
+            <span class="zodiac-symbol" id="zodiacSymbol"></span>
+            <div class="zodiac-info">
+              <span class="zodiac-name" id="zodiacName"></span>
+              <span class="zodiac-dates" id="zodiacDates"></span>
+            </div>
+          </div>
+
+          <!-- Life Stats -->
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-tile"><span class="stat-val" id="statTotalDays">0</span><span class="stat-key">Total Days</span></div>
+            <div class="stat-tile"><span class="stat-val" id="statHours">0</span><span class="stat-key">Hours Lived</span></div>
+            <div class="stat-tile"><span class="stat-val" id="statHeartbeats">0</span><span class="stat-key">Heartbeats</span></div>
+            <div class="stat-tile"><span class="stat-val" id="statBreaths">0</span><span class="stat-key">Breaths Taken</span></div>
+          </div>
+
+          <!-- Life Progress -->
+          <div class="life-progress" id="lifeProgress">
+            <div class="lp-header">
+              <span class="lp-title">Life Progress</span>
+              <span class="lp-percent" id="lifePercent">0%</span>
+            </div>
+            <div class="lp-track"><div class="lp-fill" id="lifeFill"></div></div>
+            <span class="lp-sub">Based on global avg. life expectancy of 73 years</span>
+          </div>
+
+          <!-- Insights -->
+          <div class="insights" id="insights">
+            <div class="insight-row"><span class="ir-dot ir-dot-1"></span><span class="ir-text" id="nextBirthday"></span></div>
+            <div class="insight-row"><span class="ir-dot ir-dot-2"></span><span class="ir-text" id="bornDay"></span></div>
+            <div class="insight-row"><span class="ir-dot ir-dot-3"></span><span class="ir-text" id="seasonBorn"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lifespan Grid View -->
+    <section class="view-section hidden" id="lifespanSection">
+      <!-- Controls -->
+      <section class="controls">
+        <!-- Hidden inputs for lifespan.js to use -->
+        <input type="hidden" id="dobDay">
+        <input type="hidden" id="dobMonth">
+        <input type="hidden" id="dobYear">
+        <button type="hidden" id="generateBtn" style="display:none;"></button>
+        <span id="dobError" style="display:none;"></span>
+
+        <div class="control-group">
+          <label class="control-label">View Mode</label>
+          <div class="view-tabs" id="viewTabs">
+            <button class="tab active" data-view="years">Years</button>
+            <button class="tab" data-view="months">Months</button>
+            <button class="tab" data-view="weeks">Weeks</button>
+            <button class="tab" data-view="days">Days</button>
+            <button class="tab" data-view="hours">Hours</button>
+            <button class="tab" data-view="minutes">Mins</button>
+            <button class="tab" data-view="seconds">Secs</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">Life Expectancy: <strong id="expValue">73</strong> years</label>
+          <input type="range" id="expSlider" min="50" max="100" value="73" class="slider">
+        </div>
+      </section>
+
+      <!-- Stats Summary -->
+      <section class="summary hidden" id="summary">
+        <div class="sum-card sum-lived">
+          <span class="sum-num" id="sumLived">0</span>
+          <span class="sum-label">Lived</span>
+        </div>
+        <div class="sum-card sum-remaining">
+          <span class="sum-num" id="sumRemaining">0</span>
+          <span class="sum-label">Remaining</span>
+        </div>
+        <div class="sum-card sum-total">
+          <span class="sum-num" id="sumTotal">0</span>
+          <span class="sum-label">Total</span>
+        </div>
+        <div class="sum-card sum-percent">
+          <span class="sum-num" id="sumPercent">0%</span>
+          <span class="sum-label">Completed</span>
+        </div>
+      </section>
+
+      <!-- Grid Container -->
+      <section class="grid-container" id="gridContainer">
+        <div class="grid-empty" id="gridEmpty">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <p>Calculate your age to view your life grid</p>
+        </div>
+        <div class="life-grid hidden" id="lifeGrid"></div>
+      </section>
+
+      <!-- Tooltip -->
+      <div class="tooltip hidden" id="tooltip"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Crafted for <strong>CodeAlpha</strong> · Web Development Internship</p>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script type="module" src="/script.js"></script>
+  <script type="module" src="/lifespan.js"></script>
+</body>
+</html>
